@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Inventario Cervecería{% endblock %}</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/css/adminlte.min.css">
+  <link rel="stylesheet" href="/static/css/estilos.css">
+  {% block extra_css %}{% endblock %}
+</head>
+<body class="hold-transition sidebar-mini layout-fixed" data-user-role="{{ current_user.rol.nombre if current_user and current_user.rol else '' }}">
+<div class="wrapper">
+  <nav class="main-header navbar navbar-expand navbar-white navbar-light">
+    <ul class="navbar-nav">
+      <li class="nav-item">
+        <a class="nav-link" data-widget="pushmenu" href="#" role="button" aria-label="Abrir menú"><i class="fas fa-bars"></i></a>
+      </li>
+      <li class="nav-item d-none d-sm-inline-block">
+        <a href="/" class="nav-link font-weight-bold">Agencia de Cerveza</a>
+      </li>
+    </ul>
+    <ul class="navbar-nav ml-auto align-items-center">
+      {% if current_user %}
+      <li class="nav-item mr-2">
+        <span class="navbar-text text-sm">
+          <i class="fas fa-user-circle mr-1"></i>
+          <strong>{{ current_user.nombre_completo }}</strong>
+          <span class="badge badge-primary ml-1 text-uppercase">{{ current_user.rol.nombre }}</span>
+        </span>
+      </li>
+      <li class="nav-item">
+        <a href="/logout" class="btn btn-outline-danger btn-sm" title="Cerrar sesión">
+          <i class="fas fa-sign-out-alt"></i> Salir
+        </a>
+      </li>
+      {% endif %}
+    </ul>
+  </nav>
+
+  <aside class="main-sidebar sidebar-dark-primary elevation-4">
+    <a href="/" class="brand-link">
+      <i class="fas fa-beer-mug-empty brand-image ml-3 mt-1"></i>
+      <span class="brand-text font-weight-light">Agencia Cerveza</span>
+    </a>
+    <div class="sidebar">
+      <nav class="mt-2">
+        <ul class="nav nav-pills nav-sidebar flex-column" role="menu">
+          <li class="nav-header">INVENTARIO Y GESTIÓN</li>
+          <li class="nav-item">
+            <a href="/" class="nav-link {% if request.url.path == '/' %}active{% endif %}">
+              <i class="nav-icon fas fa-gauge-high"></i><p>Dashboard</p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/productos" class="nav-link {% if request.url.path.startswith('/productos') %}active{% endif %}">
+              <i class="nav-icon fas fa-boxes-stacked"></i><p>Inventario de Cerveza</p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/clientes" class="nav-link {% if request.url.path.startswith('/clientes') %}active{% endif %}">
+              <i class="nav-icon fas fa-users"></i><p>Clientes y Deudas</p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/movimientos" class="nav-link {% if request.url.path.startswith('/movimientos') %}active{% endif %}">
+              <i class="nav-icon fas fa-exchange-alt"></i><p>Historial de Movimientos</p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/envases" class="nav-link {% if request.url.path.startswith('/envases') %}active{% endif %}">
+              <i class="nav-icon fas fa-recycle"></i><p>Envases Retornables</p>
+            </a>
+          </li>
+          {% if current_user and current_user.rol and current_user.rol.nombre == 'admin' %}
+          <li class="nav-header">ADMINISTRACIÓN</li>
+          <li class="nav-item">
+            <a href="/usuarios" class="nav-link {% if request.url.path.startswith('/usuarios') %}active{% endif %}">
+              <i class="nav-icon fas fa-user-shield"></i><p>Usuarios y Roles</p>
+            </a>
+          </li>
+          {% endif %}
+          <li class="nav-item mt-3">
+            <a href="/logout" class="nav-link text-danger">
+              <i class="nav-icon fas fa-right-from-bracket"></i><p>Cerrar Sesión</p>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </aside>
+
+  <div class="content-wrapper">
+    <section class="content-header">
+      <div class="container-fluid">
+        <div class="row mb-2">
+          <div class="col-sm-6"><h1>{% block header_title %}Inventario{% endblock %}</h1></div>
+        </div>
+      </div>
+    </section>
+    <section class="content">
+      <div class="container-fluid">
+        {% block content %}{% endblock %}
+      </div>
+    </section>
+  </div>
+
+  <footer class="main-footer text-sm">
+    <strong>Inventario de Agencia de Cerveza</strong>
+    <div class="float-right d-none d-sm-inline-block">FastAPI + AdminLTE + SQLite</div>
+  </footer>
+</div>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/js/adminlte.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="/static/js/inventario.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

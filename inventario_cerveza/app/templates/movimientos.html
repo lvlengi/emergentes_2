@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Historial de Movimientos | Agencia de Cerveza{% endblock %}
+{% block header_title %}Historial de Movimientos{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <form class="form-inline" method="get" action="/movimientos">
+      <div class="form-group mr-2 mb-2">
+        <label for="desde" class="mr-1 text-sm">Desde:</label>
+        <input id="desde" name="desde" type="date" class="form-control form-control-sm" value="{{ desde }}">
+      </div>
+      <div class="form-group mr-2 mb-2">
+        <label for="hasta" class="mr-1 text-sm">Hasta:</label>
+        <input id="hasta" name="hasta" type="date" class="form-control form-control-sm" value="{{ hasta }}">
+      </div>
+      <div class="form-group mr-2 mb-2">
+        <label for="tipo" class="mr-1 text-sm">Tipo:</label>
+        <select id="tipo" name="tipo" class="form-control form-control-sm">
+          <option value="">Todos</option>
+          <option value="ENTRADA" {% if tipo == 'ENTRADA' %}selected{% endif %}>INGRESO (ENTRADA)</option>
+          <option value="SALIDA" {% if tipo == 'SALIDA' %}selected{% endif %}>VENTA (SALIDA)</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm mr-2 mb-2">
+        <i class="fas fa-filter"></i> Filtrar
+      </button>
+      <a href="/movimientos" class="btn btn-outline-secondary btn-sm mb-2">Limpiar</a>
+    </form>
+  </div>
+  <div class="card-body table-responsive p-0">
+    <table class="table table-hover text-nowrap mb-0">
+      <thead>
+        <tr>
+          <th>Fecha / Hora</th>
+          <th>Cerveza</th>
+          <th>Tipo</th>
+          <th>Cantidad</th>
+          <th>Total (Bs)</th>
+          <th>Pagado / Saldo</th>
+          <th>Cliente</th>
+          <th>Envases (E/D/P)</th>
+          <th>Usuario</th>
+          <th>Motivo / Obs.</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for m in movimientos %}
+        <tr>
+          <td>{{ m.fecha.strftime("%d/%m/%Y %H:%M") }}</td>
+          <td>{{ m.producto.nombre }}</td>
+          <td>
+            <span class="badge {% if m.tipo == 'ENTRADA' %}badge-success{% else %}badge-danger{% endif %}">
+              {{ m.tipo }}
+            </span>
+          </td>
+          <td>{{ m.cantidad_cajas }} cajas</td>
+          <td>{% if m.tipo == 'SALIDA' %}{{ "%.2f"|format(m.total_bs) }} Bs{% else %}—{% endif %}</td>
+          <td>
+            {% if m.tipo == 'SALIDA' %}
+              {{ "%.2f"|format(m.monto_pagado) }} /
+              {% if m.saldo_pendiente_bs > 0 %}
+                <span class="badge badge-danger">{{ "%.2f"|format(m.saldo_pendiente_bs) }} Bs</span>
+              {% else %}
+                <span class="badge badge-success">PAGADO</span>
+              {% endif %}
+            {% else %}—{% endif %}
+          </td>
+          <td>{{ m.cliente or "—" }}</td>
+          <td>
+            {% if m.envases_entregados %}
+              {{ m.envases_entregados }} / {{ m.envases_devuelto }} / {{ m.envases_pendientes }}
+            {% else %}—{% endif %}
+          </td>
+          <td>{{ m.usuario.username if m.usuario else "—" }}</td>
+          <td>{{ m.observacion or "—" }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="10" class="text-center text-muted py-4">No se encontraron movimientos con los filtros seleccionados.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

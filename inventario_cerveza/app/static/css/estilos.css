@@ -1,0 +1,53 @@
+.brand-link .brand-text {
+  font-weight: 600;
+}
+
+.content-wrapper {
+  min-height: calc(100vh - 57px) !important;
+}
+
+.small-box .icon > i {
+  top: 16px;
+}
+
+.table td,
+.table th {
+  vertical-align: middle;
+}
+
+.stock-bajo {
+  font-weight: 700;
+}
+
+.acciones-producto {
+  white-space: nowrap;
+}
+
+.swal2-popup .swal-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  text-align: left;
+}
+
+.swal2-popup .swal-form-grid label {
+  margin-bottom: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.swal2-popup .swal-form-grid input,
+.swal2-popup .swal-form-grid select,
+.swal2-popup .swal-form-grid textarea {
+  margin-top: 0.25rem;
+}
+
+.swal2-popup .swal-form-grid .full-width {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 576px) {
+  .swal2-popup .swal-form-grid {
+    grid-template-columns: 1fr;
+  }
+}

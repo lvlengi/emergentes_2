@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Inventario Cervecería{% endblock %}
+{% block header_title %}Resumen de Almacén{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="col-lg-3 col-6">
+    <div class="small-box bg-info">
+      <div class="inner"><h3>{{ total_productos }}</h3><p>Productos registrados</p></div>
+      <div class="icon"><i class="fas fa-beer-mug-empty"></i></div>
+      <a href="/productos" class="small-box-footer">Ver inventario <i class="fas fa-arrow-circle-right"></i></a>
+    </div>
+  </div>
+  <div class="col-lg-3 col-6">
+    <div class="small-box bg-success">
+      <div class="inner"><h3>{{ total_cajas }}</h3><p>Cajas en stock</p></div>
+      <div class="icon"><i class="fas fa-boxes-stacked"></i></div>
+      <a href="/productos" class="small-box-footer">Ver inventario <i class="fas fa-arrow-circle-right"></i></a>
+    </div>
+  </div>
+  <div class="col-lg-3 col-6">
+    <div class="small-box bg-danger">
+      <div class="inner"><h3>{{ stock_critico }}</h3><p>Productos con stock crítico</p></div>
+      <div class="icon"><i class="fas fa-triangle-exclamation"></i></div>
+      <a href="/productos" class="small-box-footer">Revisar productos <i class="fas fa-arrow-circle-right"></i></a>
+    </div>
+  </div>
+  <div class="col-lg-3 col-6">
+    <div class="small-box bg-warning">
+      <div class="inner"><h3>{{ total_envases_pendientes }}</h3><p>Envases pendientes</p></div>
+      <div class="icon"><i class="fas fa-recycle"></i></div>
+      <a href="/envases" class="small-box-footer">Control de envases <i class="fas fa-arrow-circle-right"></i></a>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-lg-6 col-12">
+    <div class="info-box mb-3">
+      <span class="info-box-icon bg-maroon elevation-1"><i class="fas fa-money-bill-wave"></i></span>
+      <div class="info-box-content">
+        <span class="info-box-text">Deuda total por cobrar (dinero)</span>
+        <span class="info-box-number">{{ "%.2f"|format(total_deuda_dinero_bs) }} Bs</span>
+      </div>
+      <a href="/clientes" class="btn btn-sm btn-outline-primary align-self-center">Ver clientes</a>
+    </div>
+  </div>
+  <div class="col-lg-6 col-12">
+    <div class="info-box mb-3">
+      <span class="info-box-icon bg-navy elevation-1"><i class="fas fa-users"></i></span>
+      <div class="info-box-content">
+        <span class="info-box-text">Clientes registrados</span>
+        <span class="info-box-number">{{ total_clientes }} ({{ clientes_deuda|length }} con deuda activa)</span>
+      </div>
+      <a href="/clientes" class="btn btn-sm btn-outline-primary align-self-center">Gestionar</a>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h3 class="card-title">Clientes con deuda de dinero o envases</h3>
+    <a href="/clientes" class="btn btn-xs btn-primary ml-auto">Ir a Clientes y Deudas</a>
+  </div>
+  <div class="card-body table-responsive p-0">
+    <table class="table table-hover text-nowrap mb-0">
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Cliente</th>
+          <th>Tipo</th>
+          <th>Deuda Dinero (Bs)</th>
+          <th>Deuda Envases/Cajas</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for c in clientes_deuda %}
+        <tr>
+          <td>{{ c.codigo }}</td>
+          <td>{{ c.nombre }}</td>
+          <td>{{ c.tipo_cliente }}</td>
+          <td>
+            {% if c.deuda_dinero_bs > 0 %}
+              <span class="badge badge-danger">{{ "%.2f"|format(c.deuda_dinero_bs) }} Bs</span>
+            {% else %}
+              <span class="text-muted">0.00 Bs</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if c.deuda_envases > 0 %}
+              <span class="badge badge-warning">{{ c.deuda_envases }} envases</span>
+            {% else %}
+              <span class="text-muted">0</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if c.deuda_dinero_bs > 0 and c.deuda_envases > 0 %}
+              <span class="badge badge-danger">Debe dinero y envases</span>
+            {% elif c.deuda_dinero_bs > 0 %}
+              <span class="badge badge-danger">Debe dinero</span>
+            {% else %}
+              <span class="badge badge-warning">Debe envases</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-3">Todos los clientes están al día.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h3 class="card-title">Últimos movimientos</h3>
+    <a href="/movimientos" class="btn btn-xs btn-secondary ml-auto">Ver historial completo</a>
+  </div>
+  <div class="card-body table-responsive p-0">
+    <table class="table table-hover text-nowrap">
+      <thead>
+        <tr>
+          <th>Fecha</th><th>Producto</th><th>Operación</th><th>Cantidad</th><th>Cliente</th><th>Total / Pago</th><th>Envases (E/D/P)</th><th>Observación</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for movimiento in movimientos %}
+        <tr>
+          <td>{{ movimiento.fecha.strftime("%d/%m/%Y %H:%M") }}</td>
+          <td>{{ movimiento.producto.nombre }}</td>
+          <td>
+            <span class="badge {% if movimiento.tipo == 'ENTRADA' %}badge-success{% else %}badge-warning{% endif %}">
+              {% if movimiento.tipo == 'ENTRADA' %}INGRESO{% else %}VENTA{% endif %}
+            </span>
+          </td>
+          <td>{{ movimiento.cantidad_cajas }} cajas</td>
+          <td>{{ movimiento.cliente or "—" }}</td>
+          <td>
+            {% if movimiento.tipo == 'SALIDA' %}
+              {{ "%.2f"|format(movimiento.total_bs) }} Bs
+              <span class="badge {% if movimiento.estado_pago == 'PAGADO' %}badge-success{% elif movimiento.estado_pago == 'PARCIAL' %}badge-info{% else %}badge-danger{% endif %}">
+                {{ movimiento.estado_pago }}
+              </span>
+            {% else %}—{% endif %}
+          </td>
+          <td>
+            {% if movimiento.envases_entregados %}
+              {{ movimiento.envases_entregados }} / {{ movimiento.envases_devuelto }} / {{ movimiento.envases_pendientes }}
+            {% else %}—{% endif %}
+          </td>
+          <td>{{ movimiento.observacion or "—" }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="8" class="text-center text-muted py-4">Aún no hay movimientos registrados.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-lg-6 col-12">
+    <div class="card">
+      <div class="card-header"><h3 class="card-title">Envases pendientes por cliente</h3></div>
+      <div class="card-body table-responsive p-0">
+        <table class="table table-hover text-nowrap mb-0">
+          <thead><tr><th>Cliente</th><th>Producto</th><th>Envases pendientes</th></tr></thead>
+          <tbody>
+          {% for saldo in envases_pendientes %}
+            <tr>
+              <td>{{ saldo.cliente }}</td>
+              <td>{{ saldo.producto }}</td>
+              <td><span class="badge badge-warning">{{ saldo.cantidad }}</span></td>
+            </tr>
+          {% else %}
+            <tr><td colspan="3" class="text-center text-muted py-4">No hay envases pendientes de devolución.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6 col-12">
+    <div class="card">
+      <div class="card-header"><h3 class="card-title">Últimas devoluciones de envases</h3></div>
+      <div class="card-body table-responsive p-0">
+        <table class="table table-hover text-nowrap mb-0">
+          <thead><tr><th>Fecha</th><th>Cliente</th><th>Producto</th><th>Recibidos</th></tr></thead>
+          <tbody>
+          {% for devolucion in devoluciones %}
+            <tr>
+              <td>{{ devolucion.fecha.strftime("%d/%m/%Y %H:%M") }}</td>
+              <td>{{ devolucion.cliente }}</td>
+              <td>{{ devolucion.producto.nombre }}</td>
+              <td>{{ devolucion.cantidad_envases }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="4" class="text-center text-muted py-4">Aún no se registraron devoluciones.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

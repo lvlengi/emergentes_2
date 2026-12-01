@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Envases Retornables | Agencia de Cerveza{% endblock %}
+{% block header_title %}Control de Envases y Cajas Retornables{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="col-lg-6 col-12">
+    <div class="info-box">
+      <span class="info-box-icon bg-info"><i class="fas fa-warehouse"></i></span>
+      <div class="info-box-content">
+        <span class="info-box-text">Envases vacíos en depósito</span>
+        <span class="info-box-number">{{ envases_bodega }} unidades</span>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6 col-12">
+    <div class="info-box">
+      <span class="info-box-icon bg-warning"><i class="fas fa-hand-holding"></i></span>
+      <div class="info-box-content">
+        <span class="info-box-text">Envases prestados a clientes</span>
+        <span class="info-box-number">{{ envases_prestados }} unidades</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h3 class="card-title">Detalle de préstamos por cliente</h3>
+    <button id="btn-devolucion-envases-page" class="btn btn-info btn-sm ml-auto" type="button">
+      <i class="fas fa-recycle"></i> Registrar Devolución
+    </button>
+  </div>
+  <div class="card-body table-responsive p-0">
+    <table class="table table-hover text-nowrap mb-0">
+      <thead>
+        <tr>
+          <th>Cliente / Punto de Venta</th>
+          <th>Producto</th>
+          <th>Prestados</th>
+          <th>Devueltos</th>
+          <th>Saldo Pendiente</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for item in pendientes %}
+        <tr>
+          <td><strong>{{ item.cliente }}</strong></td>
+          <td>{{ item.producto }}</td>
+          <td>{{ item.entregados }}</td>
+          <td>{{ item.devueltos }}</td>
+          <td><span class="badge badge-warning">{{ item.pendientes }}</span></td>
+          <td>
+            <button class="btn btn-info btn-xs"
+              data-devolucion-rapida="1"
+              data-producto-id="{{ item.producto_id }}"
+              data-cliente="{{ item.cliente }}"
+              data-cliente-id="{{ item.cliente_id or '' }}"
+              data-pendientes="{{ item.pendientes }}"
+              type="button">
+              <i class="fas fa-rotate-left"></i> Registrar Devolución
+            </button>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-4">No hay envases pendientes de devolución.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h3 class="card-title">Historial reciente de devoluciones</h3></div>
+  <div class="card-body table-responsive p-0">
+    <table class="table table-hover text-nowrap mb-0">
+      <thead>
+        <tr><th>Fecha</th><th>Cliente</th><th>Producto</th><th>Cantidad recibida</th><th>Usuario</th><th>Observación</th></tr>
+      </thead>
+      <tbody>
+      {% for d in devoluciones %}
+        <tr>
+          <td>{{ d.fecha.strftime("%d/%m/%Y %H:%M") }}</td>
+          <td>{{ d.cliente }}</td>
+          <td>{{ d.producto.nombre }}</td>
+          <td><span class="badge badge-success">{{ d.cantidad_envases }}</span></td>
+          <td>{{ d.usuario.username if d.usuario else "—" }}</td>
+          <td>{{ d.observacion or "—" }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-4">Aún no se registraron devoluciones.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

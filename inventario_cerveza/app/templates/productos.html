@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Productos | Inventario Cervecería{% endblock %}
+{% block header_title %}Inventario de Cerveza{% endblock %}
+
+{% block content %}
+{% set rol = current_user.rol.nombre if current_user and current_user.rol else '' %}
+<div class="card">
+  <div class="card-header">
+    <div class="d-flex flex-wrap justify-content-between align-items-center">
+      <h3 class="card-title mb-2 mb-md-0">Cervezas registradas</h3>
+      <div class="d-flex flex-wrap">
+        <input id="filtro-productos" class="form-control form-control-sm mr-2 mb-1" type="search" placeholder="Filtrar productos" aria-label="Filtrar productos">
+        {% if rol in ('admin', 'almacenero') %}
+        <button id="btn-ingreso" class="btn btn-success btn-sm mr-2 mb-1" type="button">
+          <i class="fas fa-arrow-down"></i> Ingreso
+        </button>
+        {% endif %}
+        {% if rol in ('admin', 'vendedor') %}
+        <button id="btn-venta" class="btn btn-warning btn-sm mr-2 mb-1" type="button">
+          <i class="fas fa-cash-register"></i> Venta
+        </button>
+        {% endif %}
+        <button id="btn-devolucion" class="btn btn-info btn-sm mr-2 mb-1" type="button">
+          <i class="fas fa-recycle"></i> Devolución envases
+        </button>
+        {% if rol in ('admin', 'almacenero') %}
+        <button id="btn-catalogos" class="btn btn-secondary btn-sm mr-2 mb-1" type="button">
+          <i class="fas fa-tags"></i> Categorías / Proveedores
+        </button>
+        <button id="btn-nuevo-producto" class="btn btn-primary btn-sm mb-1" type="button">
+          <i class="fas fa-plus"></i> Producto nuevo
+        </button>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="card-body table-responsive p-0">
+    <table id="tabla-productos" class="table table-hover text-nowrap mb-0">
+      <thead>
+        <tr>
+          <th>Código</th><th>Producto</th><th>Marca</th><th>Categoría</th><th>Presentación</th>
+          <th>Precio/caja</th><th>Stock (cajas)</th><th>Botellas/caja</th>
+          <th>Envases bodega</th><th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for producto in productos %}
+        <tr>
+          <td>{{ producto.codigo }}</td>
+          <td>{{ producto.nombre }}</td>
+          <td>{{ producto.marca }}</td>
+          <td>{{ producto.categoria.nombre if producto.categoria else "—" }}</td>
+          <td>{{ producto.presentacion }}</td>
+          <td>{{ "%.2f"|format(producto.precio_caja) }} Bs</td>
+          <td>
+            {% if producto.stock_cajas <= producto.stock_minimo %}
+              <span class="badge badge-danger stock-bajo">{{ producto.stock_cajas }}</span>
+            {% else %}
+              <span class="badge badge-success">{{ producto.stock_cajas }}</span>
+            {% endif %}
+          </td>
+          <td>{{ producto.unidades_por_caja }}</td>
+          <td>{{ producto.envases_retornables }}</td>
+          <td class="acciones-producto">
+            {% if rol in ('admin', 'almacenero') %}
+            <button class="btn btn-success btn-xs" data-action="ingreso" data-id="{{ producto.id }}" type="button" title="Registrar ingreso">
+              <i class="fas fa-arrow-down"></i>
+            </button>
+            {% endif %}
+            {% if rol in ('admin', 'vendedor') %}
+            <button class="btn btn-primary btn-xs" data-action="venta" data-id="{{ producto.id }}" type="button" title="Registrar venta">
+              <i class="fas fa-cash-register"></i>
+            </button>
+            {% endif %}
+            <button class="btn btn-info btn-xs" data-action="devolucion" data-id="{{ producto.id }}" type="button" title="Registrar devolución de envases">
+              <i class="fas fa-recycle"></i>
+            </button>
+            {% if rol in ('admin', 'almacenero') %}
+            <button class="btn btn-warning btn-xs" data-action="edit" data-id="{{ producto.id }}" type="button" title="Editar">
+              <i class="fas fa-pen"></i>
+            </button>
+            {% endif %}
+            {% if rol == 'admin' %}
+            <button class="btn btn-danger btn-xs" data-action="delete" data-id="{{ producto.id }}" type="button" title="Eliminar">
+              <i class="fas fa-trash"></i>
+            </button>
+            {% endif %}
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="10" class="text-center text-muted py-4">No hay productos registrados. Usa “Producto nuevo” para comenzar.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

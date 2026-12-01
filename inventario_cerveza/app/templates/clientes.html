@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}Clientes y Deudas | Agencia de Cerveza{% endblock %}
+{% block header_title %}Clientes y Control de Deudas{% endblock %}
+
+{% block content %}
+{% set rol = current_user.rol.nombre if current_user and current_user.rol else '' %}
+<div class="row">
+  <div class="col-lg-3 col-6">
+    <div class="small-box bg-info">
+      <div class="inner"><h3>{{ total_clientes }}</h3><p>Clientes registrados</p></div>
+      <div class="icon"><i class="fas fa-users"></i></div>
+    </div>
+  </div>
+  <div class="col-lg-3 col-6">
+    <div class="small-box bg-danger">
+      <div class="inner"><h3>{{ "%.2f"|format(total_por_cobrar) }} Bs</h3><p>Deuda total en dinero</p></div>
+      <div class="icon"><i class="fas fa-money-bill-wave"></i></div>
+    </div>
+  </div>
+  <div class="col-lg-3 col-6">
+    <div class="small-box bg-warning">
+      <div class="inner"><h3>{{ total_envases_prestados }}</h3><p>Envases / cajas prestados</p></div>
+      <div class="icon"><i class="fas fa-wine-bottle"></i></div>
+    </div>
+  </div>
+  <div class="col-lg-3 col-6">
+    <div class="small-box bg-secondary">
+      <div class="inner"><h3>{{ clientes_con_deuda_dinero }} / {{ clientes_con_deuda_envases }}</h3><p>Deudores (Dinero / Envases)</p></div>
+      <div class="icon"><i class="fas fa-file-invoice-dollar"></i></div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div class="d-flex flex-wrap justify-content-between align-items-center">
+      <h3 class="card-title mb-2 mb-md-0">Registro de Clientes</h3>
+      <div class="d-flex flex-wrap">
+        <input id="filtro-clientes" class="form-control form-control-sm mr-2 mb-1" type="search" placeholder="Buscar cliente...">
+        {% if rol in ('admin', 'vendedor') %}
+        <button id="btn-nuevo-cliente" class="btn btn-primary btn-sm mb-1" type="button">
+          <i class="fas fa-user-plus"></i> Nuevo cliente
+        </button>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="card-body table-responsive p-0">
+    <table id="tabla-clientes" class="table table-hover text-nowrap mb-0">
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Cliente</th>
+          <th>Tipo</th>
+          <th>Teléfono</th>
+          <th>Límite Crédito</th>
+          <th>Deuda Dinero (Bs)</th>
+          <th>Deuda Envases/Cajas</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for c in clientes %}
+        <tr>
+          <td>{{ c.codigo }}</td>
+          <td><strong>{{ c.nombre }}</strong></td>
+          <td>{{ c.tipo_cliente }}</td>
+          <td>{{ c.telefono or "—" }}</td>
+          <td>{{ "%.2f"|format(c.limite_credito) }} Bs</td>
+          <td>
+            {% if c.deuda_dinero_bs > 0 %}
+              <span class="badge badge-danger">{{ "%.2f"|format(c.deuda_dinero_bs) }} Bs</span>
+            {% else %}
+              <span class="badge badge-success">0.00 Bs</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if c.deuda_envases > 0 %}
+              <span class="badge badge-warning">{{ c.deuda_envases }} envases</span>
+            {% else %}
+              <span class="badge badge-success">0</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if c.deuda_dinero_bs > 0 and c.deuda_envases > 0 %}
+              <span class="badge badge-danger">Debe dinero y envases</span>
+            {% elif c.deuda_dinero_bs > 0 %}
+              <span class="badge badge-danger">Debe dinero</span>
+            {% elif c.deuda_envases > 0 %}
+              <span class="badge badge-warning">Debe envases</span>
+            {% else %}
+              <span class="badge badge-success">Al día</span>
+            {% endif %}
+          </td>
+          <td>
+            <button class="btn btn-info btn-xs" data-client-action="estado" data-id="{{ c.id }}" type="button" title="Ver estado de cuenta">
+              <i class="fas fa-file-invoice"></i>
+            </button>
+            {% if rol in ('admin', 'vendedor') and c.deuda_dinero_bs > 0 %}
+            <button class="btn btn-success btn-xs" data-client-action="pagar" data-id="{{ c.id }}" data-nombre="{{ c.nombre }}" data-deuda="{{ c.deuda_dinero_bs }}" type="button" title="Registrar pago de deuda">
+              <i class="fas fa-hand-holding-dollar"></i> Cobrar
+            </button>
+            {% endif %}
+            {% if rol in ('admin', 'vendedor') %}
+            <button class="btn btn-warning btn-xs" data-client-action="edit" data-id="{{ c.id }}" type="button" title="Editar cliente">
+              <i class="fas fa-pen"></i>
+            </button>
+            {% endif %}
+            {% if rol == 'admin' %}
+            <button class="btn btn-danger btn-xs" data-client-action="delete" data-id="{{ c.id }}" type="button" title="Eliminar cliente">
+              <i class="fas fa-trash"></i>
+            </button>
+            {% endif %}
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="9" class="text-center text-muted py-4">No hay clientes registrados.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h3 class="card-title">Últimos pagos de deuda registrados</h3></div>
+  <div class="card-body table-responsive p-0">
+    <table class="table table-hover text-nowrap mb-0">
+      <thead>
+        <tr><th>Fecha</th><th>Cliente</th><th>Monto (Bs)</th><th>Método</th><th>Registrado por</th><th>Observación</th></tr>
+      </thead>
+      <tbody>
+      {% for pago in ultimos_pagos %}
+        <tr>
+          <td>{{ pago.fecha.strftime("%d/%m/%Y %H:%M") }}</td>
+          <td>{{ pago.cliente_rel.nombre if pago.cliente_rel else "—" }}</td>
+          <td><span class="badge badge-success">{{ "%.2f"|format(pago.monto_bs) }} Bs</span></td>
+          <td>{{ pago.metodo_pago }}</td>
+          <td>{{ pago.usuario.username if pago.usuario else "—" }}</td>
+          <td>{{ pago.observacion or "—" }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-3">Aún no se han registrado pagos de deuda.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
